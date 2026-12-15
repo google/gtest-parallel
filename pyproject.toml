@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gtest-parallel"
+version = "0.0.0"
+description = "Run Google Test binaries in parallel"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/google/gtest-parallel"
+
+[project.scripts]
+gtest-parallel = "gtest_parallel:main"
+
+[tool.setuptools]
+py-modules = ["gtest_parallel"]
