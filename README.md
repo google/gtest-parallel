@@ -12,6 +12,18 @@ workers in separate processes. This works fine so long as the tests are self
 contained and do not share resources (reading data is fine, writing to the same
 log file is probably not).
 
+## Installation
+
+Install directly from Git with pip:
+
+```sh
+python3 -m pip install git+https://github.com/google/gtest-parallel.git
+```
+
+Append `@<commit>` to the Git URL to install a specific revision. Installation
+provides the `gtest-parallel` command; running `./gtest-parallel` from a checkout
+continues to work without installation.
+
 ## Basic Usage
 
 _For a full list of options, see `--help`._
