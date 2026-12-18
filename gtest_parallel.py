@@ -385,7 +385,7 @@ class FilterFormat(object):
                                task.test_name, task.runtime_ms))
       if task.exit_code != 0:
         signal_name = None
-        if task.exit_code < 0:
+        if task.exit_code is not None and task.exit_code < 0:
           try:
             signal_name = signal.Signals(-task.exit_code).name
           except ValueError:

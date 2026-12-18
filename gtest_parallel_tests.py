@@ -504,6 +504,30 @@ class TestFilterFormat(unittest.TestCase):
 
     self._execute_test(run_test, False)
 
+  def test_interrupted_task(self):
+    def run_test(logger):
+      # Tasks still running when --timeout expires have no exit code.
+      interrupted = [
+          TaskMock(
+              ('fake/binary', 'FakeTest'), 0, {
+                  'runtime_ms': [10],
+                  'exit_code': [None],
+                  'last_execution_time': [None],
+                  'log_file': [os.path.join(logger.output_dir, 'fake.log')]
+              })
+      ]
+
+      open(interrupted[0].log_file, 'w').close()
+
+      logger.log_exit(interrupted[0])
+
+      logger.move_to('interrupted', interrupted)
+      self.assertTrue(
+          os.path.isfile(
+              os.path.join(logger.output_dir, 'interrupted', 'fake.log')))
+
+    self._execute_test(run_test, False)
+
 
 class TestFindTests(unittest.TestCase):
   ONE_DISABLED_ONE_ENABLED_TEST = {
