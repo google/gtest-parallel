@@ -390,8 +390,10 @@ class FilterFormat(object):
             signal_name = signal.Signals(-task.exit_code).name
           except ValueError:
             pass
-
-        with open(task.log_file) as f:
+        # Test output may contain bytes that are not valid UTF-8; escape them 
+        # instead of crashing and hiding the output of the failed test.
+        with open(task.log_file, encoding = 'utf-8', 
+                  errors = 'backslashreplace') as f:
           for line in f.readlines():
             self.out.permanent_line(line.rstrip())
         if task.exit_code is None:
