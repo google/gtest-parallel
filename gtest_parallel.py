@@ -244,7 +244,8 @@ class Task(object):
         self.exit_code = sigint_handler.wait(task, timeout_per_test)
       except sigint_handler.ProcessWasInterrupted:
         thread.exit()
-    self.runtime_ms = int(1000 * (time.time() - begin))
+      finally:
+        self.runtime_ms = int(1000 * (time.time() - begin))
     self.last_execution_time = None if self.exit_code else self.runtime_ms
 
 
@@ -754,7 +755,8 @@ def execute_tasks(tasks, pool_size, task_manager, timeout_seconds,
     if timeout:
       timeout.cancel()
       for task in list(task_manager.started.values()):
-        task.runtime_ms = timeout_seconds * 1000
+        if task.runtime_ms is None:
+          task.runtime_ms = timeout_seconds * 1000
         task_manager.register_exit(task)
 
 
