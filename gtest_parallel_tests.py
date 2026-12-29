@@ -340,6 +340,14 @@ class TestTimeoutTestCases(unittest.TestCase):
     self.assertEqual(None, task.exit_code)
     self.assertEqual(1000, task.runtime_ms)
 
+  def test_timeout_preserves_elapsed_task_time(self):
+    task = gtest_parallel.Task('test_binary', 'test_name', ['test_command'], 1,
+                               None, 'output_dir')
+    task_manager = TaskManagerMock()
+    task.runtime_ms = 3000
+    gtest_parallel.execute_tasks([task], 1, task_manager, 5, 30, True)
+    self.assertEqual(3000, task.runtime_ms)
+
 
 class TestTask(unittest.TestCase):
   def test_log_file_names(self):
@@ -411,6 +419,21 @@ class TestTask(unittest.TestCase):
       self.assertEqual(42, task.exit_code)
 
     self._execute_run_test(run_test, False)
+
+  def test_interrupted_task_records_its_own_elapsed_time(self):
+    def run_test(temp_dir):
+      def exit_thread():
+        raise SystemExit
+
+      task = gtest_parallel.Task('binary', 'test', ['binary'], 1, None, temp_dir)
+      times = iter([3.0, 6.0])
+      with guard_patch_module('thread.exit', exit_thread), \
+          guard_patch_module('time.time', lambda: next(times)):
+        self.assertRaises(SystemExit, task.run, 30)
+      self.assertEqual(3000, task.runtime_ms)
+      self.assertIsNone(task.exit_code)
+
+    self._execute_run_test(run_test, True)
 
   def test_run_interrupted_task_with_transient_log(self):
     def run_test(_):
